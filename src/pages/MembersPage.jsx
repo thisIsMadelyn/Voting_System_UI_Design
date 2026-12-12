@@ -152,7 +152,8 @@ export default function MembersPage() {
         setActiveCommittee('All')
     }
 
-    const isPrivileged = ['MODERATOR', 'ADMIN'].includes(user?.loginProperty)
+    // The login response carries the role in `role` (there is no loginProperty)
+    const isPrivileged = ['MODERATOR', 'ADMIN'].includes(user?.role)
 
     // Membership summaries carry no userId, only the username.
     const membershipsByUser = useMemo(() => {
@@ -181,7 +182,7 @@ export default function MembersPage() {
                 </div>
                 {isPrivileged && (
                     <span className={styles.adminBadge}>
-                        {user?.loginProperty} VIEW
+                        {user?.role} VIEW
                     </span>
                 )}
             </div>
