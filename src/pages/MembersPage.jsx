@@ -11,9 +11,33 @@ const formatDate = (d) => (d ? new Date(d).toLocaleDateString() : null)
 
 // One card per user. `membership` is the committee membership to show
 // (the selected committee's, or the user's first one under "All").
+// Plain members see only the name and the committees; contact details and
+// the rest are for moderators/admins.
 function MemberCard({ u, committeesOfUser, membership, isPrivileged }) {
     const [expanded, setExpanded] = useState(false)
     const name = fullName(u)
+
+    if (!isPrivileged) {
+        return (
+            <div className={`${styles.card} cornerMarks`}>
+                <div className={styles.cardHeader}>
+                    <div className={styles.avatar}>
+                        {name.charAt(0).toUpperCase()}
+                    </div>
+                    <div className={styles.info}>
+                        <h3 className={styles.name}>{name}</h3>
+                    </div>
+                    <div className={styles.badges}>
+                        {committeesOfUser.length > 0
+                            ? committeesOfUser.map(c => (
+                                <span key={c} className={styles.badge}>{c}</span>
+                            ))
+                            : <span className={`${styles.badge} ${styles.badgeMuted}`}>No committee</span>}
+                    </div>
+                </div>
+            </div>
+        )
+    }
 
     return (
         <div className={`${styles.card} cornerMarks`}>
@@ -29,7 +53,7 @@ function MemberCard({ u, committeesOfUser, membership, isPrivileged }) {
                     {committeesOfUser.map(c => (
                         <span key={c} className={styles.badge}>{c}</span>
                     ))}
-                    {isPrivileged && u.member_status && (
+                    {u.member_status && (
                         <span className={`${styles.badge} ${styles.badgeMuted}`}>
                             {u.member_status}
                         </span>
@@ -40,6 +64,18 @@ function MemberCard({ u, committeesOfUser, membership, isPrivileged }) {
             <div className={styles.divider} />
 
             <div className={styles.cardFooter}>
+                {u.email && (
+                    <div className={`${styles.footerItem} ${styles.footerWide}`}>
+                        <span className={styles.footerLabel}>Email</span>
+                        <a className={styles.footerValue} href={`mailto:${u.email}`}>{u.email}</a>
+                    </div>
+                )}
+                {u.user_phone_num && (
+                    <div className={styles.footerItem}>
+                        <span className={styles.footerLabel}>Phone</span>
+                        <a className={styles.footerValue} href={`tel:${u.user_phone_num}`}>{u.user_phone_num}</a>
+                    </div>
+                )}
                 <div className={styles.footerItem}>
                     <span className={styles.footerLabel}>Role</span>
                     <span className={styles.footerValue}>
@@ -66,22 +102,18 @@ function MemberCard({ u, committeesOfUser, membership, isPrivileged }) {
                 )}
             </div>
 
-            {/* Moderator/Admin only — expanded detail panel */}
-            {isPrivileged && (
-                <button
-                    className={styles.expandBtn}
-                    onClick={() => setExpanded(v => !v)}
-                >
-                    {expanded ? 'Hide Details ▲' : 'Show Details ▼'}
-                </button>
-            )}
+            {/* Expanded detail panel */}
+            <button
+                className={styles.expandBtn}
+                onClick={() => setExpanded(v => !v)}
+            >
+                {expanded ? 'Hide Details ▲' : 'Show Details ▼'}
+            </button>
 
-            {expanded && isPrivileged && (
+            {expanded && (
                 <div className={styles.detailPanel}>
                     <div className={styles.detailGrid}>
                         {[
-                            ['Email', u.email],
-                            ['Phone', u.user_phone_num],
                             ['University', u.university],
                             ['Date of Birth', formatDate(u.dateOfBirth)],
                             ['System Role', u.loginProperty],

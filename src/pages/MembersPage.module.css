@@ -215,6 +215,22 @@
     color: var(--ink2);
 }
 
+/* Email takes the whole row, so addresses don't break mid-word */
+.footerWide {
+    grid-column: 1 / -1;
+}
+
+/* Email / phone links: look like the other values, wrap long addresses */
+a.footerValue {
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+a.footerValue:hover {
+    color: var(--accent-text);
+    text-decoration: underline;
+}
+
 .roleTag {
     display: inline-block;
     align-self: flex-start;
